@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MedSpect — Gerçek Klinik Görsellerle Cerrahiyi Keşfedin">
+  <title>MedSpect — Gələcəyin Tibbi Təhsili</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Landing Page Specific Styles */
+    body {
+      background: var(--bg-primary);
+      overflow-x: hidden;
+    }
+    .landing-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 20px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      background: rgba(10, 14, 26, 0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .landing-logo h1 { font-size: 1.8rem; font-weight: 800; margin: 0; }
+    .landing-nav { display: flex; gap: 32px; }
+    .landing-nav a {
+      color: var(--text-secondary); font-weight: 500; font-size: 0.95rem;
+      transition: var(--transition);
+    }
+    .landing-nav a:hover { color: var(--accent); }
+    
+    .hero-section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 5% 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle at 70% 50%, rgba(0, 229, 199, 0.15) 0%, transparent 60%),
+                  radial-gradient(circle at 30% 80%, rgba(124, 58, 237, 0.1) 0%, transparent 50%);
+      z-index: 0;
+    }
+    .hero-content {
+      flex: 1; z-index: 1; max-width: 600px;
+      animation: fadeUp 0.8s ease;
+    }
+    .hero-content h1 {
+      font-size: 4rem; font-weight: 800; line-height: 1.1; margin-bottom: 24px;
+      background: linear-gradient(to right, #fff, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-content p {
+      font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 40px; line-height: 1.6;
+    }
+    .hero-actions { display: flex; gap: 16px; }
+    
+    .hero-visual {
+      flex: 1; z-index: 1; display: flex; justify-content: center; position: relative;
+      animation: fadeIn 1.2s ease;
+    }
+    .hologram-container {
+      position: relative; width: 450px; height: 450px;
+    }
+    .hologram-img {
+      width: 100%; height: 100%; object-fit: cover;
+      border-radius: 50%;
+      box-shadow: 0 0 80px rgba(0, 229, 199, 0.3);
+      border: 2px solid rgba(0, 229, 199, 0.2);
+    }
+    .floating-ui {
+      position: absolute; background: rgba(10, 14, 26, 0.7); backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color); padding: 12px 20px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .ui-1 { top: 10%; right: -5%; animation: float 4s ease-in-out infinite; }
+    .ui-2 { bottom: 15%; left: -10%; animation: float 5s ease-in-out infinite 1s; }
+    .ui-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--accent-glow); display: flex; align-items: center; justify-content: center; color: var(--accent); }
+    
+    .features-section { padding: 80px 5%; position: relative; z-index: 1; }
+    .section-title { text-align: center; margin-bottom: 60px; }
+    .section-title h2 { font-size: 2.5rem; font-weight: 700; margin-bottom: 16px; }
+    .section-title p { color: var(--text-secondary); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+    
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+    .feature-card {
+      background: var(--bg-card); backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color); border-radius: var(--radius);
+      padding: 40px 30px; text-align: center;
+      transition: var(--transition);
+    }
+    .feature-card:hover { transform: translateY(-10px); border-color: var(--accent); box-shadow: 0 20px 40px rgba(0,229,199,0.1); }
+    .feature-icon {
+      width: 80px; height: 80px; margin: 0 auto 24px;
+      background: linear-gradient(135deg, var(--bg-secondary), var(--bg-primary));
+      border: 1px solid var(--border-color); border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; color: var(--accent);
+      box-shadow: inset 0 0 20px rgba(0,229,199,0.1);
+    }
+    .feature-card h3 { font-size: 1.4rem; margin-bottom: 16px; }
+    .feature-card p { color: var(--text-secondary); line-height: 1.6; }
+
+    .future-section {
+      padding: 100px 5%; text-align: center; background: linear-gradient(to bottom, transparent, rgba(124, 58, 237, 0.05));
+    }
+    
+    footer {
+      border-top: 1px solid var(--border-color); padding: 60px 5% 30px;
+      background: var(--bg-secondary);
+    }
+    .footer-content { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 40px; margin-bottom: 40px; }
+    .footer-brand p { color: var(--text-secondary); margin-top: 12px; max-width: 300px; }
+    .footer-links h4 { font-size: 1.1rem; margin-bottom: 20px; color: #fff; }
+    .footer-links ul { list-style: none; padding: 0; margin: 0; }
+    .footer-links li { margin-bottom: 12px; }
+    .footer-links a { color: var(--text-secondary); }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-bottom { text-align: center; color: var(--text-muted); font-size: 0.9rem; padding-top: 20px; border-top: 1px solid var(--border-color); }
+
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    @media (max-width: 992px) {
+      .hero-section { flex-direction: column; text-align: center; padding-top: 150px; }
+      .hero-content h1 { font-size: 3rem; }
+      .hero-actions { justify-content: center; }
+      .hero-visual { margin-top: 60px; }
+      .landing-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="landing-header">
+    <div class="landing-logo">
+      <img src="img/logo.jpg" alt="MedSpect Logo" class="brand-logo">
+    </div>
+    <nav class="landing-nav">
+      <a href="#">Ana səhifə</a>
+      <a href="#">Cərrahi Vakalar</a>
+      <a href="#">Analiz Modulleri</a>
+      <a href="#">VR Deneyimi</a>
+      <a href="#">Hakkımızda</a>
+    </nav>
+    <div>
+      <a href="login.html" class="btn btn-primary" style="padding: 10px 24px;">Hemen Başla / Giriş Yap</a>
+    </div>
+  </header>
+
+  <section class="hero-section">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <h1>Gerçek Klinik Görsellerle Cerrahiyi Keşfedin</h1>
+      <p>VR kullanarak gerçek operatif ortamlarda analiz yapın, pratik yapın ve deneyimleyin. Geleceğin tıp eğitimi MedSpect ile başlıyor.</p>
+      <div class="hero-actions">
+        <a href="login.html" class="btn btn-primary" style="font-size: 1.1rem; padding: 14px 32px;">Platformu Kəşf Et</a>
+        <a href="#demo" class="btn btn-secondary" style="font-size: 1.1rem; padding: 14px 32px;">
+          <svg style="width:20px;height:20px;margin-right:8px;" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Demo İzlə
+        </a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hologram-container">
+        <!-- Medical VR atmosphere placeholder image -->
+        <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?q=80&w=1000&auto=format&fit=crop" alt="Surgeon in VR" class="hologram-img">
+        
+        <div class="floating-ui ui-1">
+          <div class="ui-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <div>
+            <div style="font-size:0.8rem;color:var(--text-secondary)">Hayati Əlamətlər</div>
+            <div style="font-weight:700">Stabil</div>
+          </div>
+        </div>
+        
+        <div class="floating-ui ui-2">
+          <div class="ui-icon" style="background:var(--purple-glow);color:var(--purple);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div>
+            <div style="font-size:0.8rem;color:var(--text-secondary)">Analiz Müddəti</div>
+            <div style="font-weight:700">04:23:10</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features-section">
+    <div class="section-title">
+      <h2>İnnovativ Öyrənmə Vasitələri</h2>
+      <p>MedSpect, nəzəriyyəni pratikaya çevirən interaktiv və vizual olaraq təsir edici texnologiyalar təqdim edir.</p>
+    </div>
+    
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        </div>
+        <h3>Gerçek Operasyon Video Analizi</h3>
+        <p>Yüksək keyfiyyətli cərrahi əməliyyat videolarını saniyə-saniyə analiz edin. AI dəstəkli qeydlər və mühüm anların avtomatik aşkarlanması.</p>
+      </div>
+      
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+        </div>
+        <h3>İnteraktif Vaka Çalışmaları</h3>
+        <p>Qərar vermə bacarıqlarınızı artırmaq üçün ssenari əsaslı, interaktiv və addım-addım həll tələb edən tibbi caselər.</p>
+      </div>
+      
+      <div class="feature-card">
+        <div class="feature-icon" style="color:var(--purple);box-shadow:inset 0 0 20px var(--purple-glow);">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </div>
+        <h3>Kapsamlı VR Simülasyonu</h3>
+        <p>Sanal reallıq eynəkləri ilə cərrahi masasında hiss edin. Anatomik strukturları 3D və real ölçülərdə tədqiq edin.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="future-section">
+    <h2 style="font-size:2.5rem;margin-bottom:20px;">Tıp Eğitiminin Geleceği</h2>
+    <p style="color:var(--text-secondary);max-width:700px;margin:0 auto 40px;font-size:1.1rem;line-height:1.6;">
+      "A futuristic medical education startup platform combining VR, surgery, AI, and interactive learning." 🚀
+    </p>
+    <a href="login.html" class="btn btn-primary" style="padding: 14px 36px; font-size:1.1rem; border-radius:30px;">Platforma Qoşul</a>
+  </section>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-brand">
+        <img src="img/logo.jpg" alt="MedSpect Logo" class="brand-logo">
+        <p>Tibbi təhsildə yeni standart. Gələcəyin cərrahları üçün dizayn edilmişdir.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Platforma</h4>
+        <ul>
+          <li><a href="#">Xüsusiyyətlər</a></li>
+          <li><a href="#">Qiymətləndirmə</a></li>
+          <li><a href="#">Təlimatlar</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Şirkət</h4>
+        <ul>
+          <li><a href="#">Haqqımızda</a></li>
+          <li><a href="#">Karyera</a></li>
+          <li><a href="#">Əlaqə</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Sosial Media</h4>
+        <div style="display:flex;gap:16px;margin-top:10px;">
+          <!-- Social Icons Placeholder -->
+          <a href="#" style="width:40px;height:40px;border-radius:50%;background:var(--bg-card);display:flex;align-items:center;justify-content:center;">In</a>
+          <a href="#" style="width:40px;height:40px;border-radius:50%;background:var(--bg-card);display:flex;align-items:center;justify-content:center;">Tw</a>
+          <a href="#" style="width:40px;height:40px;border-radius:50%;background:var(--bg-card);display:flex;align-items:center;justify-content:center;">Fb</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 MedSpect. Bütün hüquqlar qorunur.
+    </div>
+  </footer>
+
+</body>
+</html>

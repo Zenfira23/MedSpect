@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MedSpect — Cərrahi videolar üzərində interaktiv quiz və AI analiz platforması">
+  <title>MedSpect — Giriş</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Specific auth page styles to match the prompt requirements */
+    body {
+      background: var(--bg-primary);
+      position: relative;
+    }
+    .auth-bg {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: url('https://images.unsplash.com/photo-1551601651-2a8555f1a136?q=80&w=2000&auto=format&fit=crop') center/cover;
+      opacity: 0.15;
+      z-index: 0;
+      filter: blur(4px);
+    }
+    .auth-glow {
+      position: absolute;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,229,199,0.15) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-bg"></div>
+  <div class="auth-glow"></div>
+
+  <div class="auth-wrapper glass-panel">
+    <div class="auth-container glass-card">
+      <div class="auth-logo">
+        <img src="img/logo.jpg" alt="MedSpect Logo" class="brand-logo">
+        <p>Tibbi Təhsil Platforması</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login" id="tab-login">Giriş</button>
+        <button class="auth-tab" data-tab="register" id="tab-register">Qeydiyyat</button>
+      </div>
+
+      <div class="auth-error" id="auth-error"></div>
+
+      <!-- Login Form -->
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <div class="input-with-icon">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            <input type="email" id="login-email" placeholder="email@example.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Şifrə</label>
+          <div class="input-with-icon">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <input type="password" id="login-password" placeholder="••••••••" required>
+          </div>
+        </div>
+        <div style="text-align:right; margin-bottom: 20px;">
+          <a href="#" style="font-size: 0.85rem; color: var(--text-muted);">Parolamı Unuttum?</a>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-login">Giriş Yap</button>
+        <p style="text-align:center; font-size: 0.85rem; margin-top: 20px; color: var(--text-secondary);">
+          Hesabınız yok mu? <a href="#" id="link-to-register" style="color: var(--accent);">Kayıt Olun.</a>
+        </p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" style="display:none">
+        <div class="form-group">
+          <label for="reg-name">Ad Soyad</label>
+          <input type="text" id="reg-name" placeholder="Adınızı daxil edin" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email</label>
+          <input type="email" id="reg-email" placeholder="email@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Şifrə</label>
+          <input type="password" id="reg-password" placeholder="Minimum 4 simvol" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-role">Peşə / Rol</label>
+          <select id="reg-role" class="form-select">
+            <option value="Tibb Tələbəsi">Tibb Tələbəsi</option>
+            <option value="Həkim">Həkim</option>
+            <option value="Rezident">Rezident</option>
+            <option value="Digər">Digər</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-register">Kayıt Ol</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    if (Auth.getSession()) window.location.href = 'dashboard.html';
+
+    const tabs = document.querySelectorAll('.auth-tab');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const errorEl = document.getElementById('auth-error');
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.style.display = 'block';
+      setTimeout(() => errorEl.style.display = 'none', 4000);
+    }
+
+    function switchTab(tabId) {
+      tabs.forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      errorEl.style.display = 'none';
+      if (tabId === 'login') {
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+      } else {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+      }
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        switchTab(tab.dataset.tab);
+      });
+    });
+
+    document.getElementById('link-to-register').addEventListener('click', (e) => {
+      e.preventDefault();
+      switchTab('register');
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const result = Auth.login(email, password);
+      if (result.success) {
+        window.location.href = 'dashboard.html';
+      } else {
+        showError(result.message);
+      }
+    });
+
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value;
+      const email = document.getElementById('reg-email').value;
+      const password = document.getElementById('reg-password').value;
+      const role = document.getElementById('reg-role').value;
+      if (!name.trim()) { showError('Ad daxil edin.'); return; }
+      const result = Auth.register(name, email, password, role);
+      if (result.success) {
+        window.location.href = 'dashboard.html';
+      } else {
+        showError(result.message);
+      }
+    });
+  </script>
+</body>
+</html>

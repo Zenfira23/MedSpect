@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedSpect — İdarə Paneli</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Dashboard Specific Layout Styles */
+    .app-layout { display: flex; min-height: 100vh; background: var(--bg-primary); }
+    
+    .sidebar { width: 260px; background: var(--bg-secondary); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; transition: transform 0.3s ease; }
+    .sidebar-logo { padding: 24px; border-bottom: 1px solid var(--border-color); }
+    .sidebar-logo h2 { font-size: 1.5rem; font-weight: 800; margin: 0; }
+    .sidebar-nav { padding: 20px 16px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .nav-item { padding: 12px 16px; border-radius: var(--radius-sm); color: var(--text-secondary); display: flex; align-items: center; gap: 12px; font-weight: 500; font-size: 0.95rem; transition: var(--transition); text-decoration: none;}
+    .nav-item:hover, .nav-item.active { background: rgba(0, 194, 168, 0.1); color: var(--accent); }
+    
+    .sidebar-user { padding: 20px; border-top: 1px solid var(--border-color); display: flex; align-items: center; gap: 12px; background: var(--bg-secondary); }
+    .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(0, 184, 159, 0.1); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); border: 1px solid rgba(0, 184, 159, 0.2); }
+    .user-info { flex: 1; overflow: hidden; }
+    .user-info .name { font-weight: 600; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-primary); }
+    .user-info .role { font-size: 0.75rem; color: var(--text-muted); }
+    
+    .main-wrapper { flex: 1; margin-left: 260px; display: flex; flex-direction: column; width: calc(100% - 260px); }
+    
+    .top-navbar { height: 72px; padding: 0 32px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 90; }
+    .search-bar { display: flex; align-items: center; background: var(--bg-card-hover); border: 1px solid var(--border-color); border-radius: 30px; padding: 8px 16px; width: 400px; }
+    .search-bar input { background: none; border: none; color: var(--text-primary); outline: none; width: 100%; margin-left: 10px; font-size: 0.9rem; }
+    .top-actions { display: flex; align-items: center; gap: 20px; }
+    .top-icon { color: var(--text-secondary); cursor: pointer; position: relative; transition: var(--transition); }
+    .top-icon:hover { color: var(--accent); }
+    .top-icon .badge { position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; background: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 700; color: #fff; border: 2px solid var(--bg-secondary); }
+    
+    .dashboard-content { display: grid; grid-template-columns: 1fr 340px; gap: 32px; padding: 32px; }
+    
+    .hero-card { background: linear-gradient(135deg, #0b1c36 0%, #152c50 100%); border-radius: var(--radius); padding: 40px; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(11, 28, 54, 0.2); margin-bottom: 32px; color: #fff; border: none; }
+    .hero-card::after { content: ''; position: absolute; right: -100px; top: -100px; width: 500px; height: 500px; background: url('https://images.unsplash.com/photo-1551076805-e18690c5e53b?q=80&w=600&auto=format&fit=crop') center/cover; opacity: 0.15; border-radius: 50%; mix-blend-mode: overlay; pointer-events: none; }
+    .hero-card-bg { position: absolute; right: -50px; top: -50px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(0,184,159,0.3) 0%, transparent 70%); border-radius: 50%; opacity: 0.8; }
+    .hero-card h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; position: relative; z-index: 1; letter-spacing: -0.5px; }
+    .hero-card p { color: #94a3b8; font-size: 1.1rem; margin-bottom: 24px; max-width: 500px; position: relative; z-index: 1; }
+    
+    .category-scroll { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 16px; margin-bottom: 32px; }
+    .category-scroll::-webkit-scrollbar { height: 6px; }
+    .category-card { min-width: 140px; height: 180px; position: relative; overflow: hidden; background: #0f1f3d; border-radius: var(--radius-sm); text-align: center; cursor: pointer; transition: var(--transition); display: flex; align-items: flex-end; justify-content: center; padding: 16px; color: #fff; }
+    .category-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, rgba(10,25,50,0.9) 0%, rgba(10,25,50,0.2) 100%); z-index: 1; }
+    .category-card img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity: 0.8; transition: var(--transition); }
+    .category-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+    .category-card:hover img { transform: scale(1.1); }
+    .category-card h3 { position: relative; z-index: 2; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+
+    .right-panel { display: flex; flex-direction: column; gap: 24px; }
+    .panel-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; color: var(--text-primary); letter-spacing: -0.2px; }
+    
+    .mini-case-card { display: flex; gap: 16px; background: var(--bg-card); padding: 12px; border-radius: var(--radius-sm); border: 1px solid transparent; transition: var(--transition); cursor: pointer; box-shadow: var(--shadow); }
+    .mini-case-card:hover { border-color: var(--border-hover); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,0.06); }
+    .mini-case-thumb { width: 70px; height: 70px; border-radius: var(--radius-xs); background: #f1f5f9; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .mini-case-thumb img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; transition: transform 0.3s ease; }
+    .mini-case-card:hover .mini-case-thumb img { transform: scale(1.1); }
+    .mini-case-thumb .play { position: absolute; z-index: 1; width: 28px; height: 28px; background: rgba(255,255,255,0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); opacity: 0; transition: var(--transition); transform: scale(0.8); }
+    .mini-case-card:hover .mini-case-thumb .play { opacity: 1; transform: scale(1); }
+    .mini-case-info { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .mini-case-info h4 { font-size: 0.95rem; margin-bottom: 6px; line-height: 1.3; color: var(--text-primary); font-weight: 600; }
+    .mini-case-info .meta { font-size: 0.8rem; color: var(--text-secondary); display: flex; gap: 8px; align-items: center; }
+    
+    .progress-widget { background: var(--bg-card); padding: 24px; border-radius: var(--radius); border: 1px solid var(--border-color); box-shadow: var(--shadow); }
+    .progress-bar-bg { width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; margin: 16px 0; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: var(--accent); border-radius: 4px; width: 75%; }
+    .progress-stats { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-secondary); }
+    .progress-stats div span { display: block; font-size: 1.2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+
+    @media (max-width: 1200px) {
+      .dashboard-content { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="img/logo.jpg" alt="MedSpect Logo" class="brand-logo">
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-item active" data-page="dashboard">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          Ana səhifə
+        </a>
+        <a href="#" class="nav-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Kitabxana
+        </a>
+        <a href="#" class="nav-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Cərrahiyyə
+        </a>
+        <a href="#" class="nav-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h4l2-9 5 18 3-9h6"/></svg>
+          Radiologiya
+        </a>
+        <a href="#" class="nav-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          VR Modulu
+        </a>
+        <a href="results.html" class="nav-item" data-page="results">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Testlər / Nəticələr
+        </a>
+        <a href="study-plan.html" class="nav-item" data-page="plan">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Study Plan
+        </a>
+      </nav>
+      <div class="sidebar-user">
+        <div class="user-avatar" id="sidebar-avatar">U</div>
+        <div class="user-info">
+          <div class="name" id="sidebar-name">User Name</div>
+          <div class="role" id="sidebar-role">Tibb Tələbəsi</div>
+        </div>
+        <button class="logout-btn" title="Çıxış" style="color:var(--text-muted);background:none;border:none;cursor:pointer;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-wrapper">
+      <!-- TOP NAVBAR -->
+      <header class="top-navbar">
+        <div style="display:flex;align-items:center;">
+          <button class="menu-toggle" style="background:none;border:none;color:#fff;margin-right:20px;cursor:pointer;display:none;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="search-bar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Vakaları və mövzuları axtarın...">
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="top-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <div class="badge">3</div>
+          </div>
+          <div class="top-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <div class="dashboard-content">
+        <div class="main-column">
+          <div class="hero-card">
+            <div class="hero-card-bg"></div>
+            <h1>Xoş gəldiniz MedSpect</h1>
+            <p>Gerçək 3D Tibbi Təcrübə. Yeni cərrahi vakaları kəşf edin və biliklərinizi yoxlayın.</p>
+            <div style="display:flex;gap:12px;position:relative;z-index:1;">
+              <button class="btn btn-primary">Platformanı Kəşf Et</button>
+              <button class="btn btn-secondary">Demoya Bax</button>
+            </div>
+          </div>
+
+          <h2 class="panel-title">Əsas Kateqoriyalar <a href="#" style="font-size:0.85rem; font-weight: 500; text-transform:none; color:var(--text-secondary);">Hamısına bax →</a></h2>
+          <div class="category-scroll">
+            <div class="category-card"><img src="https://images.unsplash.com/photo-1551601651-2a8555f1a136?q=80&w=200&auto=format&fit=crop" alt="Cərrahiyyə"><h3>Cərrahiyyə</h3></div>
+            <div class="category-card"><img src="https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=200&auto=format&fit=crop" alt="Radiologiya"><h3>Radiologiya</h3></div>
+            <div class="category-card"><img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?q=80&w=200&auto=format&fit=crop" alt="Nevrologiya"><h3>Nevrologiya</h3></div>
+            <div class="category-card"><img src="https://images.unsplash.com/photo-1530026405186-ed1f139313f8?q=80&w=200&auto=format&fit=crop" alt="Kardiologiya"><h3>Kardiologiya</h3></div>
+            <div class="category-card"><img src="https://images.unsplash.com/photo-1583324113626-70df0f4deaab?q=80&w=200&auto=format&fit=crop" alt="Ortopediya" style="background:#00c2a8;"><h3>Ortopediya</h3></div>
+          </div>
+
+          <div style="background: var(--bg-card); border-radius: var(--radius); padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; box-shadow: var(--shadow); border: 1px solid var(--border-color); margin-bottom: 20px;">
+            <div style="flex: 1; min-width: 200px;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="font-weight: 600; font-size: 0.95rem; color: var(--text-primary);">İrəliləyişiniz</span>
+                <span style="font-weight: 700; color: var(--accent); font-size: 0.9rem;">75%</span>
+              </div>
+              <div style="width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                <div style="height: 100%; width: 75%; background: var(--accent); border-radius: 4px;"></div>
+              </div>
+            </div>
+            
+            <div style="display: flex; gap: 20px;">
+              <div style="display: flex; align-items: center; gap: 12px; background: var(--bg-primary); padding: 10px 16px; border-radius: var(--radius-sm);">
+                <div style="color: var(--accent); font-size: 1.5rem;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                <div><span style="display:block; font-weight:700; font-size:1.1rem; color:var(--text-primary); line-height:1;">12</span><small style="color:var(--text-secondary); font-size:0.75rem;">Tamamlandı</small></div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; background: var(--bg-primary); padding: 10px 16px; border-radius: var(--radius-sm);">
+                <div style="color: var(--success); font-size: 1.5rem;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+                <div><span style="display:block; font-weight:700; font-size:1.1rem; color:var(--text-primary); line-height:1;">5</span><small style="color:var(--text-secondary); font-size:0.75rem;">Davam edir</small></div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; background: var(--bg-primary); padding: 10px 16px; border-radius: var(--radius-sm);">
+                <div style="color: var(--accent); font-size: 1.5rem;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></div>
+                <div><span style="display:block; font-weight:700; font-size:1.1rem; color:var(--text-primary); line-height:1;">3</span><small style="color:var(--text-secondary); font-size:0.75rem;">Sertifikat</small></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HIDDEN STATS FOR JS COMPATIBILITY -->
+          <div class="stats-grid" id="stats-grid" style="display:none;">
+            <div id="stat-watched"></div>
+            <div id="stat-correct"></div>
+            <div id="stat-total"></div>
+            <div id="stat-percent"></div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; margin-top:20px;">
+            <h2 class="panel-title" style="margin:0;">Tədris Videoları</h2>
+          </div>
+          <!-- Real Working Video Grid -->
+          <div class="video-grid" id="video-grid"></div>
+        </div>
+
+        <div class="right-panel">
+          <div>
+            <div class="panel-title">
+              Bugünün Populyar Vakaları
+              <a href="#" style="font-size:0.85rem;font-weight:500;">Hamısına bax</a>
+            </div>
+            
+            <div class="mini-case-card">
+              <div class="mini-case-thumb">
+                <img src="https://images.unsplash.com/photo-1551601651-2a8555f1a136?q=80&w=200&auto=format&fit=crop" alt="Case">
+                <span class="play">▶</span>
+              </div>
+              <div class="mini-case-info">
+                <h4>Appendektomiya (Açıq Cərrahiyyə)</h4>
+                <div class="meta"><span>12 dəq</span><span>•</span><span class="text-cyan">3D</span></div>
+              </div>
+            </div>
+
+            <div class="mini-case-card">
+              <div class="mini-case-thumb">
+                <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?q=80&w=200&auto=format&fit=crop" alt="Case">
+                <span class="play">▶</span>
+              </div>
+              <div class="mini-case-info">
+                <h4>Beyin şişinin çıxarılması</h4>
+                <div class="meta"><span>45 dəq</span><span>•</span><span class="text-purple">VR</span></div>
+              </div>
+            </div>
+
+            <div class="mini-case-card">
+              <div class="mini-case-thumb">
+                <img src="https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=200&auto=format&fit=crop" alt="Case">
+                <span class="play">▶</span>
+              </div>
+              <div class="mini-case-info">
+                <h4>Ağ ciyərlərin rentgen analizi</h4>
+                <div class="meta"><span>08 dəq</span><span>•</span><span class="text-cyan">2D</span></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+    const user = Auth.requireAuth();
+    if (user) {
+      // Custom Sidebar Init for Dashboard
+      const avatar = document.getElementById('sidebar-avatar');
+      const nameEl = document.getElementById('sidebar-name');
+      const roleEl = document.getElementById('sidebar-role');
+      if (avatar) avatar.textContent = user.name.charAt(0).toUpperCase();
+      if (nameEl) nameEl.textContent = user.name;
+      if (roleEl) roleEl.textContent = user.role || 'Tibb Tələbəsi';
+
+      document.querySelector('.logout-btn').addEventListener('click', () => Auth.logout());
+
+      // Stats (hidden but populated for app compatibility)
+      const stats = App.getOverallStats();
+      document.getElementById('stat-watched').textContent = stats.watched;
+      document.getElementById('stat-correct').textContent = stats.totalCorrect;
+      document.getElementById('stat-total').textContent = stats.totalQuestions;
+      document.getElementById('stat-percent').textContent = stats.percent + '%';
+
+      // Video cards
+      const grid = document.getElementById('video-grid');
+      const allResults = App.getAllResults();
+
+      VIDEOS.forEach(v => {
+        const done = !!allResults[v.id];
+        const card = document.createElement('div');
+        card.className = 'card video-card';
+        card.onclick = () => window.location.href = 'video.html?id=' + v.id;
+        card.innerHTML = `
+          <div class="video-thumb">
+            <div class="play-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <div class="video-body">
+            <h3>${v.title}</h3>
+            <p>${v.description.substring(0, 100)}...</p>
+            <div class="video-meta">
+              <span class="video-tag">${v.category}</span>
+              <span class="video-tag purple">${v.quizCount} quiz</span>
+              <span class="video-tag">${v.duration}</span>
+              ${done ? '<span class="video-tag" style="background:rgba(34,197,94,0.1);color:#22c55e">✓ Tamamlanıb</span>' : ''}
+            </div>
+          </div>`;
+        grid.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
